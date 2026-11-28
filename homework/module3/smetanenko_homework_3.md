@@ -1,6 +1,6 @@
 # Домашнє завдання 3. Веб-протоколи та прикладний рівень
 
-Про дані в цьому файлі. Тут немає моїх реальних особистих даних. Усі запити я робила через VPN. Значення cookie я обрізала до "...", сам сертифікат у форматі PEM прибрала, бо він дуже довгий
+Про дані в цьому файлі. Тут немає моїх реальних особистих даних. Усі запити я робила через VPN. Значення cookie і ID запитів (CF-RAY, x-github-request-id) я обрізала до "...", сам сертифікат у форматі PEM прибрала, бо він дуже довгий
 
 ## Завдання 1. Аналіз HTTP-заголовків та статус-кодів
 
@@ -23,7 +23,7 @@ Allow: GET, HEAD
 Accept-Ranges: bytes
 Age: 3
 cf-cache-status: HIT
-CF-RAY: a60c90045ed94845-NRT
+CF-RAY: ...-NRT
 alt-svc: h3=":443"; ma=86400
 ```
 
@@ -202,7 +202,7 @@ accept-ranges: bytes
 set-cookie: _gh_sess=...; path=/; HttpOnly; secure; SameSite=Lax
 set-cookie: _octo=GH1.1...; expires=Fri, 26 Nov 2027 23:10:15 GMT; domain=.github.com; path=/; secure; SameSite=Lax
 set-cookie: logged_in=no; expires=Fri, 26 Nov 2027 23:10:15 GMT; domain=.github.com; path=/; HttpOnly; secure; SameSite=Lax
-x-github-request-id: 8450:18991D:2508C0:43323C:6B08BC55
+x-github-request-id: ...
 x-github-edge-region: japaneast
 ```
 

@@ -1,6 +1,6 @@
 # Домашнє завдання 4. Інфраструктура та мережі в DevOps
 
-Про дані в цьому файлі. Тут немає моїх реальних особистих даних. Усі команди я запускала на Linux (Debian 13, Docker 26.1) через VPN. Адреси 10.x.x.x і 172.x.x.x внутрішні, ззовні їх не видно. Довгі ID з Docker я обрізала
+Про дані в цьому файлі. Тут немає моїх реальних особистих даних. Усі команди я запускала на Linux (Debian 13, Docker 26.1) через VPN. Адреси 10.x.x.x і 172.x.x.x внутрішні, ззовні їх не видно. Довгі ID з Docker я прибрала
 
 ## Завдання 1. Аналіз таблиці маршрутизації
 
@@ -90,8 +90,8 @@ docker inspect test-net
 ```
 "NetworkSettings": {
     "Bridge": "",
-    "SandboxID": "425d7f4502fd...",
-    "SandboxKey": "/var/run/docker/netns/425d7f4502fd",
+    "SandboxID": "...",
+    "SandboxKey": "/var/run/docker/netns/...",
     "Ports": {
         "80/tcp": null
     },
@@ -100,7 +100,7 @@ docker inspect test-net
     "LinkLocalIPv6PrefixLen": 0,
     "SecondaryIPAddresses": null,
     "SecondaryIPv6Addresses": null,
-    "EndpointID": "96d076b7c3b6...",
+    "EndpointID": "...",
     "Gateway": "172.17.0.1",
     "GlobalIPv6Address": "",
     "GlobalIPv6PrefixLen": 0,
@@ -114,8 +114,8 @@ docker inspect test-net
             "Links": null,
             "Aliases": null,
             "MacAddress": "02:42:ac:11:00:02",
-            "NetworkID": "f253f25ce909...",
-            "EndpointID": "96d076b7c3b6...",
+            "NetworkID": "...",
+            "EndpointID": "...",
             "Gateway": "172.17.0.1",
             "IPAddress": "172.17.0.2",
             "IPPrefixLen": 16,
