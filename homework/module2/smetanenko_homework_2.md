@@ -1,6 +1,6 @@
 # Домашнє завдання 2. Транспортний рівень та служби мережі
 
-Про дані в цьому файлі. Тут немає моїх реальних особистих даних. Усі команди я запускала через VPN. Адреси 127.x.x.x і 172.x.x.x внутрішні, ззовні їх не видно
+Про дані в цьому файлі. Тут немає моїх реальних особистих даних. Усі команди я запускала на Linux (Debian 13) через VPN. Адреси 127.x.x.x і 10.x.x.x внутрішні, ззовні їх не видно
 
 ## Завдання 1. Аналіз відкритих портів
 
@@ -14,28 +14,15 @@ ss -tuln
 
 ```
 Netid State  Recv-Q Send-Q Local Address:Port  Peer Address:Port
-udp   UNCONN 0      0         127.0.0.54:53         0.0.0.0:*
-udp   UNCONN 0      0      127.0.0.53%lo:53         0.0.0.0:*
-udp   UNCONN 0      0          127.0.0.1:323        0.0.0.0:*
-udp   UNCONN 0      0          127.0.0.1:323        0.0.0.0:*
-udp   UNCONN 0      0              [::1]:323           [::]:*
-udp   UNCONN 0      0              [::1]:323           [::]:*
-tcp   LISTEN 0      4096         0.0.0.0:22         0.0.0.0:*
-tcp   LISTEN 0      4096       127.0.0.1:39073      0.0.0.0:*
-tcp   LISTEN 0      4096   127.0.0.53%lo:53         0.0.0.0:*
-tcp   LISTEN 0      4096      127.0.0.54:53         0.0.0.0:*
-tcp   LISTEN 0      4096            [::]:22            [::]:*
+udp   UNCONN 0      0         127.0.0.11:51013      0.0.0.0:*
+tcp   LISTEN 0      4096      127.0.0.11:40539      0.0.0.0:*
 ```
 
-TCP порт: 22, стан LISTEN -> SSH
+TCP порт: 40539, стан LISTEN -> вбудований DNS Docker
 
-TCP порт: 53, стан LISTEN -> локальний DNS
+UDP порт: 51013, стан UNCONN -> вбудований DNS Docker
 
-UDP порт: 53, стан UNCONN -> локальний DNS
-
-UDP порт: 323, стан UNCONN -> синхронізація часу
-
-TCP порт: 39073, стан LISTEN -> containerd (Docker)
+Система мінімальна, SSH і інших служб немає. Програми шлють DNS-запити на 127.0.0.11:53, а Docker правилами iptables перекидає їх на ці два порти (видно в домашньому 4)
 
 ## Завдання 2. Аналіз процесів, що слухають порти
 
@@ -48,31 +35,16 @@ sudo ss -tulpn
 Результат:
 
 ```
-Netid State  Recv-Q Send-Q Local Address:Port  Peer Address:Port Process
-udp   UNCONN 0      0         127.0.0.54:53         0.0.0.0:*    users:(("systemd-resolve",pid=81,fd=18))
-udp   UNCONN 0      0      127.0.0.53%lo:53         0.0.0.0:*    users:(("systemd-resolve",pid=81,fd=16))
-udp   UNCONN 0      0          127.0.0.1:323        0.0.0.0:*    users:(("chronyd",pid=259,fd=4))
-udp   UNCONN 0      0          127.0.0.1:323        0.0.0.0:*
-udp   UNCONN 0      0              [::1]:323           [::]:*
-udp   UNCONN 0      0              [::1]:323           [::]:*    users:(("chronyd",pid=259,fd=5))
-tcp   LISTEN 0      4096         0.0.0.0:22         0.0.0.0:*    users:(("systemd",pid=1,fd=79))
-tcp   LISTEN 0      4096       127.0.0.1:39073      0.0.0.0:*    users:(("containerd",pid=256,fd=15))
-tcp   LISTEN 0      4096   127.0.0.53%lo:53         0.0.0.0:*    users:(("systemd-resolve",pid=81,fd=17))
-tcp   LISTEN 0      4096      127.0.0.54:53         0.0.0.0:*    users:(("systemd-resolve",pid=81,fd=19))
-tcp   LISTEN 0      4096            [::]:22            [::]:*    users:(("systemd",pid=1,fd=81))
+Netid State  Recv-Q Send-Q Local Address:Port  Peer Address:PortProcess
+udp   UNCONN 0      0         127.0.0.11:51013      0.0.0.0:*
+tcp   LISTEN 0      4096      127.0.0.11:40539      0.0.0.0:*
 ```
 
-Процес: systemd-resolve
-PID: 81
-Порт: 53
+Процес: не показано
 
-Процес: chronyd
-PID: 259
-Порт: 323
+Порт: 40539 і 51013
 
-Процес: containerd
-PID: 256
-Порт: 39073
+Колонка Process порожня навіть із sudo. Ці сокети відкриває не процес моєї системи, а Docker Engine на хості, він сам слухає адресу 127.0.0.11 у моєму мережевому просторі імен. Тому ss бачить порт, але не бачить власника
 
 ## Завдання 3. Перевірка TCP-з'єднання
 
@@ -85,7 +57,7 @@ nc -vz google.com 80
 Результат:
 
 ```
-Connection to google.com (142.251.142.206) 80 port [tcp/http] succeeded!
+Connection to google.com (142.250.21.100) 80 port [tcp/http] succeeded!
 ```
 
 Тип з'єднання: TCP
@@ -137,13 +109,12 @@ nslookup github.com
 Результат:
 
 ```
-;; Got recursion not available from 172.20.112.1
-Server:		172.20.112.1
-Address:	172.20.112.1#53
+Server:		127.0.0.11
+Address:	127.0.0.11#53
 
 Non-authoritative answer:
 Name:	github.com
-Address: 140.82.121.3
+Address: 20.27.177.113
 ```
 
 Команда:
@@ -155,26 +126,26 @@ dig github.com
 Результат:
 
 ```
-; <<>> DiG 9.20.24-1ubuntu0.5-Ubuntu <<>> github.com
+; <<>> DiG 9.20.30-1~deb13u1-Debian <<>> github.com
 ;; global options: +cmd
 ;; Got answer:
-;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 3556
-;; flags: qr rd ad; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 0
-;; WARNING: recursion requested but not available
+;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 57035
+;; flags: qr rd ra; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 0
 
 ;; QUESTION SECTION:
 ;github.com.			IN	A
 
 ;; ANSWER SECTION:
-github.com.		0	IN	A	140.82.121.3
+github.com.		6	IN	A	20.27.177.113
 
-;; Query time: 4 msec
-;; SERVER: 172.20.112.1#53(172.20.112.1) (UDP)
-;; MSG SIZE  rcvd: 54
+;; Query time: 8 msec
+;; SERVER: 127.0.0.11#53(127.0.0.11) (UDP)
+;; WHEN: Thu Nov 26 23:09:43 UTC 2026
+;; MSG SIZE  rcvd: 44
 ```
 
 Домен: github.com
 
-IP: 140.82.121.3
+IP: 20.27.177.113 (VPN-сервер в Азії, тому DNS повернув найближчий до нього сервер GitHub)
 
-DNS сервер: 172.20.112.1 (шлюз WSL2)
+DNS сервер: 127.0.0.11 (вбудований DNS Docker)
